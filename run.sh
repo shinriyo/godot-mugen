@@ -36,7 +36,7 @@ fi
 # 通常実行する場合は HEADLESS=0 を渡す
 if [ "${HEADLESS:-1}" = "1" ]; then
   echo ">>> Headless 実行 (--headless --quit)、終了コードを確認します..."
-  # user:// をプロジェクト内に置き、ログ書き込みでクラッシュしないようにする（macOS headless 対策）
+  # Use project-local user dir so log file write does not crash (macOS headless)
   GODOT_USER_HOME="${PROJECT_DIR}/.godot_user_home"
   mkdir -p "${GODOT_USER_HOME}/Library/Application Support/Godot/app_userdata/Mugen/logs"
   export HOME="${GODOT_USER_HOME}"
