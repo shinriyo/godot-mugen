@@ -14,9 +14,10 @@ var animations: Dictionary
 
 func _init():
     kernel = constants.container["kernel"]
-    title_info = kernel.get_motif().title_info
-    background_definition = kernel.get_motif().backgrounds["title"]
-    animations = kernel.get_motif().animations
+    var motif = kernel.get_motif()
+    title_info = motif.title_info
+    background_definition = motif.backgrounds.get("title", {}) if motif.backgrounds else {}
+    animations = motif.animations
 
     setup_background()
     setup_menu()
@@ -24,6 +25,13 @@ func _init():
 func setup_menu():
     menu_item_font = kernel.get_motif_font(title_info.menu_item_font)
     menu_item_active_font = kernel.get_motif_font(title_info.menu_item_active_font)
+
+    # Fallback: show at least one line when fonts are not loaded (Godot 4)
+    var fallback = Label.new()
+    fallback.name = "FallbackLabel"
+    fallback.text = "Mugen (Godot 4) - TRAINING"
+    fallback.position = Vector2(24, 24)
+    add_child(fallback)
 
     var menu = UiMenu.new()
     menu.position = title_info.menu_pos * kernel.get_scale()
@@ -35,12 +43,11 @@ func setup_menu():
     menu.cursor_visible = title_info.menu_boxcursor_visible
     menu.cursor_move_snd = title_info.cursor_move_snd
     menu.cursor_done_snd = title_info.cursor_done_snd
-    menu.cursor_box = Rect2(
-        title_info.menu_boxcursor_coords[0],
-        title_info.menu_boxcursor_coords[1],
-        title_info.menu_boxcursor_coords[2] - title_info.menu_boxcursor_coords[0],
-        title_info.menu_boxcursor_coords[3] - title_info.menu_boxcursor_coords[1]
-    )
+    var coords = title_info.menu_boxcursor_coords
+    if coords.size() >= 4:
+        menu.cursor_box = Rect2(coords[0], coords[1], coords[2] - coords[0], coords[3] - coords[1])
+    else:
+        menu.cursor_box = Rect2(0, 0, 0, 0)
     menu.actions = [
         # {"id": constants.MENU_ARCADE, "text": title_info.menu_itemname_arcade},
         # {"id": constants.MENU_VERSUS, "text": title_info.menu_itemname_versus},
@@ -55,7 +62,7 @@ func setup_menu():
         # {"id": constants.MENU_EXIT, "text": title_info.menu_itemname_exit},
     ]
     menu.setup()
-    menu.connect("on_action", self, "dispatch_menu_action")
+    menu.connect("on_action", Callable(self, "dispatch_menu_action"))
 
     add_child(menu)
 

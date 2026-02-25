@@ -14,7 +14,7 @@ var shaders = {
     """,
     "mix_color": """
     shader_type canvas_item;
-    uniform vec4 mix_color : hint_color;
+    uniform vec4 mix_color : source_color;
     void fragment(){
         COLOR = texture(TEXTURE, UV);
         COLOR.r = (COLOR.r + mix_color.r) / 2.0;
@@ -39,6 +39,6 @@ func get_shader_material(name: String):
         shader_cache[name] = shader
 
     var material = ShaderMaterial.new()
-    material.shader = shader
+    material.gdshader = shader
 
     return material

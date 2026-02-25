@@ -24,14 +24,18 @@ func update_cache():
     cache = []
 
     if not font_data or not text:
-        update()
+        queue_redraw()
+        return
+    var font_inner = font_data.get("font")
+    if not font_inner or not font_inner.get("font"):
+        queue_redraw()
         return
 
     var cursor: Vector2 = Vector2(0, 0)
-    var font = font_data["font"]["font"]
-    var spacing: Vector2 = font_data["font"]["spacing"]
-    var font_size: Vector2 = font_data["font"]["size"]
-    var data = text.to_utf8()
+    var font = font_inner["font"]
+    var spacing: Vector2 = font_inner["spacing"]
+    var font_size: Vector2 = font_inner["size"]
+    var data = text.to_utf8_buffer()
 
     cache_dimension = Vector2(0, 0)
 
@@ -57,25 +61,26 @@ func update_cache():
     if color:
         set_modulate(color)
 
-    update()
+    queue_redraw()
 
 func _draw():
-    if cache.size() == 0:
+    if cache.size() == 0 or not font_data:
         return
+    var font_inner = font_data.get("font")
+    if not font_inner or not font_inner.get("font"):
+        return
+    var font = font_inner["font"]
+    var offset = font_inner["offset"].duplicate()
+    offset.y -= font_inner["size"].y
 
-    var font = font_data["font"]["font"]
-
-    var offset = font_data["font"]["offset"]
-
-    offset.y -= font_data["font"]["size"].y
-
-    if font_data["alignment"] == MUGEN_ALIGN_CENTER:
+    if font_data.get("alignment") == MUGEN_ALIGN_CENTER:
        offset.x -= cache_dimension.x / 2
-    elif font_data["alignment"] == MUGEN_ALIGN_LEFT:
+    elif font_data.get("alignment") == MUGEN_ALIGN_LEFT:
         offset.x -= cache_dimension.x
 
+    var font_size: int = int(font_inner["size"].y)
+    var modulate_color = font_data.get("color") if font_data.get("color") else Color.WHITE
     for item in cache:
         var position: Vector2 = Vector2(item["x"], item["y"])
-        var current_char: String = PoolByteArray([item["current_char"]]).get_string_from_utf8()
-        var next_char: String = PoolByteArray([item["next_char"]]).get_string_from_utf8()
-        draw_char(font, offset + position, current_char, next_char)
+        var char_code: int = int(item["current_char"])
+        font.draw_char(get_canvas_item(), offset + position, char_code, font_size, modulate_color)

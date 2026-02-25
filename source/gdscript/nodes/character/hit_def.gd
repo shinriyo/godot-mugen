@@ -1,5 +1,7 @@
 var HitAttribute = load('res://source/gdscript/nodes/character/hit_attribute.gd')
-var MugenExpression = load('res://source/native/mugen_expression.gdns')
+# May be null on Godot 4 (GDNative not supported)
+var _mugen_class = load('res://source/native/mugen_expression.gdns')
+var MugenExpression = _mugen_class
 
 var attribute = null
 var hitflag: int = constants.MAF
@@ -458,7 +460,7 @@ func parse_vector(value: String, context) -> Vector2:
 
     if result_type == TYPE_ARRAY:
         return Vector2(result[0], result[1])
-    elif result_type == TYPE_INT or result_type == TYPE_REAL:
+    elif result_type == TYPE_INT or result_type == TYPE_FLOAT:
         return Vector2(result, 0)
     else:
         return Vector2(0, 0)
@@ -474,6 +476,9 @@ func parse_array(value: String, context) -> Array:
     return []
 
 func evaluate_expression(text, context):
+    if not MugenExpression:
+        push_error("MugenExpression (GDNative) not available on Godot 4")
+        return null
     var expression = MugenExpression.new()
     expression.parse(text)
     if (expression.has_error()):

@@ -14,7 +14,7 @@ var sprite_bundle: Object
 
 func _ready():
     var timeout_secs = vs_screen.time / constants.TARGET_FPS
-    get_tree().create_timer(timeout_secs).connect("timeout", self, "handle_timeout")
+    get_tree().create_timer(timeout_secs).connect("timeout", Callable(self, "handle_timeout"))
 
 func _init():
     kernel = constants.container["kernel"]
@@ -57,7 +57,7 @@ func setup_face(selection, versus_player, team):
     var image = character["faces"][team]
     var definition = character["definition"]
     var texture = sprite_bundle.create_texture(image)
-    var sprite = Sprite.new()
+    var sprite = Sprite2D.new()
     sprite.texture = texture
     sprite.centered = false
     sprite.position += versus_player.offset

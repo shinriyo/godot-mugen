@@ -1,11 +1,13 @@
 var images: Dictionary = {}
 
-func _init(images):
-    if not images:
+func _init(initial_images):
+    if not initial_images:
         return
-    self.images = images
+    images = initial_images
 
 func get_image(path: Array):
+    if path.size() < 2:
+        return null
     var key = "%s-%s" % [path[0], path[1]]
 
     if not images.has(key):
@@ -17,20 +19,20 @@ func get_image(path: Array):
 
 func create_texture(image: Dictionary, flags: int = 0):
     var texture = ImageTexture.new()
-    texture.create_from_image(image["image"], 0)
+    texture.create_from_image(image["image"]) #,0
     return texture
 
 func create_empty_texture():
     var empty_image = Image.new()
     var empty_texture = ImageTexture.new()
-    empty_image.create_from_data(1, 1, false, Image.FORMAT_RGBA8, PoolByteArray([0,0,0,0]))
-    empty_texture.create_from_image(empty_image, 0)
+    empty_image.create_from_data(1, 1, false, Image.FORMAT_RGBA8, PackedByteArray([0,0,0,0]))
+    empty_texture.create_from_image(empty_image) #,0
     return empty_texture
 
 func create_sprite(path: Array, facing: int = 1):
     var image = self.get_image(path)
     var texture = self.create_texture(image)
-    var sprite = Sprite.new()
+    var sprite = Sprite2D.new()
     sprite.texture = texture
     sprite.offset = Vector2(-image["x"], -image["y"])
     sprite.centered = false

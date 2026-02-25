@@ -3,7 +3,7 @@ extends "res://source/gdscript/system/state.gd"
 var PreIntroState = load("res://source/gdscript/nodes/fight/states/pre_intro.gd")
 
 var fight_ref: WeakRef
-var fight setget ,get_fight
+var fight : get = get_fight
 
 func _init(fight):
   self.fight_ref = weakref(fight)

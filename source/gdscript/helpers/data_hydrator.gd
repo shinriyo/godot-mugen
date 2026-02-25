@@ -75,7 +75,7 @@ func hydrate_object_key(result, key, value, parent_name: String):
     var property = propertie_mapper[key]
     if property["type"] == TYPE_INT:
         result.set(key, int(value))
-    elif property["type"] == TYPE_REAL:
+    elif property["type"] == TYPE_FLOAT:
         result.set(key, float(value))
     elif property["type"] == TYPE_STRING:
         if value.begins_with('"'):
@@ -87,11 +87,11 @@ func hydrate_object_key(result, key, value, parent_name: String):
         result.set(key, parser_helper.parse_rect(value))
     elif property["type"] == TYPE_ARRAY:
         result.set(key, value.split(","))
-    elif property["type"] == TYPE_STRING_ARRAY:
+    elif property["type"] == TYPE_PACKED_STRING_ARRAY:
         result.set(key, parser_helper.parse_string_aray(value))
-    elif property["type"] == TYPE_REAL_ARRAY:
+    elif property["type"] == TYPE_PACKED_FLOAT32_ARRAY:
         result.set(key, parser_helper.parse_float_array(value))
-    elif property["type"] == TYPE_INT_ARRAY:
+    elif property["type"] == TYPE_PACKED_INT32_ARRAY:
         result.set(key, parser_helper.parse_int_array(value))
     else:
         push_error("unknown type: %s.%s = %s" % [parent_name, property["name"], property["type"]])

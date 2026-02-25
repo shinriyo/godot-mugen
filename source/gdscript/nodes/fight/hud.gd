@@ -282,7 +282,7 @@ func set_lifebar_percent(playerno: int, percent: float):
 func set_powerbar_percent(playerno: int, percent: float):
   powerbar_range_map[playerno]["front"]["percent"] = percent
 
-func update_range(node: Node2D, range_value: PoolIntArray, percent: float = 1.0):
+func update_range(node: Node2D, range_value: PackedInt32Array, percent: float = 1.0):
   var range_start: int = range_value[0]
   var range_end: int = range_value[1]
   var max_height: int = constants.WINDOW_SIZE.x

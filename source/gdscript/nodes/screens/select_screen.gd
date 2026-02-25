@@ -1,6 +1,8 @@
 extends Node2D
 
-var sff_parser = load("res://source/native/sff_parser.gdns").new()
+# null on Godot 4 (GDNative not supported)
+var _sff_class = load("res://source/native/sff_parser.gdns")
+var sff_parser = _sff_class.new() if _sff_class else null
 var user_input = load('res://source/gdscript/system/user_input.gd').new()
 var BackgroundGroup = load("res://source/gdscript/nodes/ui/background_group.gd")
 var UiLabel = load("res://source/gdscript/nodes/ui/label.gd")
@@ -122,8 +124,8 @@ func create_cells():
             create_cell(row, column, base_sprite)
     base_sprite.queue_free()
 
-func create_cell(row: int, column: int, base_sprite: Sprite):
-    var sprite = Sprite.new()
+func create_cell(row: int, column: int, base_sprite: Sprite2D):
+    var sprite = Sprite2D.new()
     sprite.centered = false
     sprite.texture = base_sprite.texture
     sprite.scale = kernel.get_scale()
@@ -138,6 +140,9 @@ func create_cell(row: int, column: int, base_sprite: Sprite):
     add_child(sprite)
 
 func load_characters():
+    if not sff_parser:
+        printerr("Select screen: sff_parser (GDNative) not available on Godot 4")
+        return
     var definitions = select_bundle.get_character_definitions()
 
     var sprite_groups = [
@@ -175,7 +180,7 @@ func create_character_cells():
         var image = character["portrait"]
         var definition = character["definition"]
         var texture = sprite_bundle.create_texture(image)
-        var sprite = Sprite.new()
+        var sprite = Sprite2D.new()
         sprite.texture = texture
         sprite.centered = false
         sprite.position += Vector2(image["x"], image["y"])
@@ -299,7 +304,7 @@ func update_face():
     var image = current_character["faces"][current_team]
     var definition = current_character["definition"]
     var texture = sprite_bundle.create_texture(image)
-    var sprite = Sprite.new()
+    var sprite = Sprite2D.new()
     sprite.texture = texture
     sprite.centered = false
     sprite.position += player_info.face_offset

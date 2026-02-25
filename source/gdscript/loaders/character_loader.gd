@@ -8,68 +8,85 @@ var cfg_parser = load('res://source/gdscript/parsers/cfg_parser.gd').new()
 var cns_parser = load('res://source/gdscript/parsers/cns_parser.gd').new()
 var cmd_parser = load('res://source/gdscript/parsers/cmd_parser.gd').new()
 var def_parser = load('res://source/gdscript/parsers/def_parser.gd').new()
-var sff_parser = load('res://source/native/sff_parser.gdns').new()
-var snd_parser = load('res://source/native/snd_parser.gdns').new()
+# Do not load .gdns on Godot 4. Lazy-init to avoid top-level if.
+var sff_parser = null
+var snd_parser = null
+var _native_loaded = false
+
+func _ensure_native_loaded():
+	if _native_loaded:
+		return
+	_native_loaded = true
+	if Engine.get_version_info().major >= 4:
+		return
+	var _sff_class = load("res://source/native/sff_parser.gdns")
+	sff_parser = _sff_class.new() if _sff_class else null
+	var _snd_class = load("res://source/native/snd_parser.gdns")
+	snd_parser = _snd_class.new() if _snd_class else null
 
 func load_definition(path: String):
-    var base_path = path.substr(0, path.find_last('/'))
+	var base_path = path.substr(0, path.rfind('/'))
 
-    var definition = Definition.new()
-    definition.base_path = base_path
-    definition.parse(def_parser.read(path))
+	var definition = Definition.new()
+	definition.base_path = base_path
+	definition.parse(def_parser.read(path))
 
-    return definition
+	return definition
 
 func load(path: String, palette_index, command_manager):
-    var base_path = path.substr(0, path.find_last('/'))
+	_ensure_native_loaded()
+	var base_path = path.substr(0, path.rfind('/'))
 
-    var definition = Definition.new()
-    definition.base_path = base_path
-    definition.parse(def_parser.read(path))
+	var definition = Definition.new()
+	definition.base_path = base_path
+	definition.parse(def_parser.read(path))
 
-    var sprite_path: String = definition.get_sprite_path()
-    var animation_path: String = definition.get_animation_path()
-    var command_path: String = definition.get_command_path()
-    var sound_path: String = definition.get_sound_path()
-    var state_paths: Array = definition.get_state_paths()
+	var sprite_path: String = definition.get_sprite_path()
+	var animation_path: String = definition.get_animation_path()
+	var command_path: String = definition.get_command_path()
+	var sound_path: String = definition.get_sound_path()
+	var state_paths: Array = definition.get_state_paths()
 
-    var palettes = sff_parser.read_palettes(sprite_path)
-    var images = sff_parser.read_images(sprite_path, palettes[palette_index], null)
-    var sounds = snd_parser.read_sounds(sound_path)
-    var animations = air_parser.read(animation_path)
-    var commands: Array =  cmd_parser.read(command_path)
-    var all_constant_data: Dictionary = {
-        'states': {},
-    }
+	if not sff_parser or not snd_parser:
+		printerr("Character loader: sff_parser/snd_parser (GDNative) not available on Godot 4")
+		return null
+	var palettes = sff_parser.read_palettes(sprite_path)
+	var images = sff_parser.read_images(sprite_path, palettes[palette_index], null)
+	var sounds = snd_parser.read_sounds(sound_path)
+	var animations = air_parser.read(animation_path)
+	var commands: Array =  cmd_parser.read(command_path)
+	var all_constant_data: Dictionary = {
+		'states': {},
+	}
 
-    for path in state_paths:
-        var new_states = cns_parser.read(path)
-        merge_states(new_states, all_constant_data, path)
+	for state_path in state_paths:
+		var new_states = cns_parser.read(state_path)
+		merge_states(new_states, all_constant_data, state_path)
 
-    command_manager.set_commands(commands)
+	command_manager.set_commands(commands)
 
-    var state_defs = all_constant_data['states']
-    var data = Data.new()
-    data_hydrator.hydrate_object(data, all_constant_data)
+	var state_defs = all_constant_data['states']
+	var data = Data.new()
+	data_hydrator.hydrate_object(data, all_constant_data)
 
-    var sprite_bundle = SpriteBundle.new(images)
+	var sprite_bundle = SpriteBundle.new(images)
 
-    var character = Character.new()
-    character.setup(definition, data, state_defs, sprite_bundle, animations, sounds, command_manager)
-    return character
+	var character = Character.new()
+	character.setup(definition, data, state_defs, sprite_bundle, animations, sounds, command_manager)
+	return character
 
 func merge_states(new_states, states, path):
-    for parent_key in states.keys():
-        for child_key in new_states[parent_key]:
-            if parent_key == 'states':
-                if child_key in states['states']:
-                    if int(child_key) < 0 or path == constants.INTERNAL_STATE_PATH:
-                        states['states'][child_key]['controllers'] += new_states['states'][child_key]['controllers']
-                        for attr_key in new_states['states'][child_key]:
-                            if attr_key == 'controllers':
-                                continue
-                            states['states'][child_key][attr_key] = new_states['states'][child_key][attr_key]
-                else:
-                    states[parent_key][child_key] = new_states[parent_key][child_key]
-            else:
-                states[parent_key][child_key] = new_states[parent_key][child_key]
+	for parent_key in states.keys():
+		for child_key in new_states[parent_key]:
+			if parent_key == 'states':
+				if child_key in states['states']:
+					if int(child_key) < 0 or path == constants.INTERNAL_STATE_PATH:
+						states['states'][child_key]['controllers'] += new_states['states'][child_key]['controllers']
+						for attr_key in new_states['states'][child_key]:
+							if attr_key == 'controllers':
+								continue
+							states['states'][child_key][attr_key] = new_states['states'][child_key][attr_key]
+				else:
+					states[parent_key][child_key] = new_states[parent_key][child_key]
+			else:
+				states[parent_key][child_key] = new_states[parent_key][child_key]

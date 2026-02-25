@@ -20,3 +20,9 @@ func _init():
 	var router = Router.new()
 	constants.container["router"] = router
 	add_child(router)
+
+func _ready():
+	# Show something in debug panel so the window is not empty (Godot 4: GDNative assets not loaded)
+	var debug_text = get_parent().get_node_or_null("debug/text")
+	if debug_text:
+		debug_text.text = "Mugen (Godot 4)\n\nSprites/sounds need GDExtension.\nPress S or D for menu."

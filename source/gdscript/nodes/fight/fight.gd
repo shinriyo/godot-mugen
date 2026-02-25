@@ -12,7 +12,7 @@ var roundstate: int = constants.ROUND_STATE_PRE_INTRO
 var roundno: int = 0
 var matchover: bool = false
 var teams = {}
-var active_characters setget ,get_active_characters
+var active_characters : get = get_active_characters
 var stage = null
 var contacts = []
 var cancelled_contacts = []
@@ -22,8 +22,8 @@ var configuration = null
 var hud = null
 var remaining_time: int = constants.ROUND_TIME
 var special_flags = {}
-var team_1 setget ,get_team_1
-var team_2 setget ,get_team_2
+var team_1 : get = get_team_1
+var team_2 : get = get_team_2
 var is_slow_mode: bool = false
 var real_ticks: int = 0 # Get real ticks independent of slow mode
 
@@ -244,7 +244,7 @@ func check_move_contacts():
             if attacker == target:
                 continue
             self.check_move_contact(attacker, target)
-    self.contacts.sort_custom(self, 'sort_contacts')
+    self.contacts.sort_custom(Callable(self, 'sort_contacts'))
 
 func check_move_contact(attacker, target):
     if can_block(attacker, target, true):

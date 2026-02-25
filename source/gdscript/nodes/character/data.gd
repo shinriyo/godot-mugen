@@ -218,7 +218,7 @@ func get_value(key: String):
     if key.ends_with(".x") or key.ends_with(".y"):
         vector_attribute = pieces.pop_back()
 
-    remaining_key = PoolStringArray(pieces).join(".")
+    remaining_key = ".".join(PackedStringArray(pieces))
 
     if prefix == "data":
         result = data.get_value(remaining_key)

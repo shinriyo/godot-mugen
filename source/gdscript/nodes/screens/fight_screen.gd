@@ -2,7 +2,9 @@ extends Node2D
 
 var Fight = load("res://source/gdscript/nodes/fight/fight.gd")
 var Team = load("res://source/gdscript/nodes/fight/team.gd")
-var UserCommandManager = load('res://source/native/user_command_manager.gdns')
+# May be null on Godot 4 (GDNative not supported)
+var _ucm_class = load('res://source/native/user_command_manager.gdns')
+var UserCommandManager = _ucm_class
 var AiCommandManager = load("res://source/gdscript/nodes/character/ai_command_manager.gd")
 var CharacterLoader = load("res://source/gdscript/loaders/character_loader.gd").new()
 var StageLoader = load("res://source/gdscript/loaders/stage_loader.gd").new()
@@ -36,6 +38,9 @@ func _physics_process(_delta: float):
   fight.update_tick()
 
 func load_character(index: int, path: String, palette: int):
+  if not UserCommandManager:
+    printerr("Fight screen: UserCommandManager (GDNative) not available on Godot 4")
+    return null
   var command_manager = UserCommandManager.new()
   command_manager.set_input_prefix('P%s_' % [index])
   command_manager.set_constants(constants)

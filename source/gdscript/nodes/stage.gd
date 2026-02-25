@@ -130,8 +130,8 @@ func update_camera():
     var camera_relative_position: Vector2 = get_camera_relative_position()
     var camera_left: float = camera_relative_position.x - constants.WINDOW_SIZE.x / 2
     var camera_right: float = camera_relative_position.x + constants.WINDOW_SIZE.x / 2
-    var drag_margin_left: float = camera_left + definition.camera_tension * scale.x
-    var drag_margin_right: float = camera_right - definition.camera_tension * scale.x
+    var drag_left_margin: float = camera_left + definition.camera_tension * scale.x
+    var drag_right_margin: float = camera_right - definition.camera_tension * scale.x
 
     for player in players:
         var player_left: float = player.get_left_position()
@@ -144,10 +144,10 @@ func update_camera():
         if player_right > max_pos.x:
             max_pos.x = player_right
 
-    var must_scroll_left = min_pos.x <= drag_margin_left
-    var must_scroll_right = max_pos.x >= drag_margin_right
-    var left_margin_distance = -abs(min_pos.x - drag_margin_left)
-    var right_margin_distance = abs(max_pos.x - drag_margin_right)
+    var must_scroll_left = min_pos.x <= drag_left_margin
+    var must_scroll_right = max_pos.x >= drag_right_margin
+    var left_margin_distance = -abs(min_pos.x - drag_left_margin)
+    var right_margin_distance = abs(max_pos.x - drag_right_margin)
 
     if must_scroll_left:
         movement.x = left_margin_distance

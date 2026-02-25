@@ -14,8 +14,8 @@ class Route:
     var name: String
     var transitions: Dictionary
 
-    func _init(name: String):
-        self.name = name
+    func _init(route_name: String):
+        self.name = route_name
         self.transitions = {}
 
     func add_transition(route: Route, event: String):
@@ -35,7 +35,7 @@ func _ready():
     training_selection_route.add_transition(vs_route, "done")
     fight_route.add_transition(title_route, "done")
 
-    connect("on_route", self, "on_route_change")
+    connect("on_route", Callable(self, "on_route_change"))
     start(title_route)
 
 func handle_menu_action(action):
@@ -45,22 +45,22 @@ func handle_done():
     trigger("done")
 
 func on_route_change(route, payload = null):
-    var store = constants.container["store"]
+    var _store = constants.container["store"]
 
     match route.name:
         "title":
             var screen = TitleScreen.new()
-            screen.connect("menu_action", self, "handle_menu_action")
+            screen.connect("menu_action", Callable(self, "handle_menu_action"))
             set_current_screen(screen)
         "training_selection":
             show_select_screen(payload)
         "vs":
             var screen = VsScreen.new()
-            screen.connect("done", self, "handle_done")
+            screen.connect("done", Callable(self, "handle_done"))
             set_current_screen(screen)
         "fight":
             var screen = FightScreen.new()
-            screen.connect("done", self, "handle_done")
+            screen.connect("done", Callable(self, "handle_done"))
             set_current_screen(screen)
         _:
             push_error("unhandled route: %s" % [route.name])
@@ -91,7 +91,7 @@ func show_select_screen(action):
             ]
 
     var screen = SelectScreen.new()
-    screen.connect("done", self, "handle_done")
+    screen.connect("done", Callable(self, "handle_done"))
     set_current_screen(screen)
 
 func set_current_screen(screen):
@@ -103,12 +103,12 @@ func set_current_screen(screen):
 func start(initial_route: Route, payload = null):
     set_route(initial_route, payload)
 
-func add_route(name: String) -> Route:
-    if routes.has(name):
-        push_warning("route already exists: %s" % [name])
+func add_route(route_name: String) -> Route:
+    if routes.has(route_name):
+        push_warning("route already exists: %s" % [route_name])
 
-    var route = Route.new(name)
-    routes[name] = route
+    var route = Route.new(route_name)
+    routes[route_name] = route
     return route
 
 func trigger(event: String, payload = null):

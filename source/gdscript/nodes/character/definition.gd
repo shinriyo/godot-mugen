@@ -67,7 +67,7 @@ var files = null
 var arcade = null
 var palette_keymap: Dictionary = {}
 var base_path: String = ""
-var display_name setget ,get_display_name
+var display_name : get = get_display_name
 
 func parse(user_data: Dictionary):
     info = Info.new()

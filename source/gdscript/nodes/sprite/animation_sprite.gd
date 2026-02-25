@@ -1,4 +1,4 @@
-extends AnimatedSprite
+extends AnimatedSprite2D
 
 var AnimationManager = load("res://source/gdscript/nodes/sprite/animation_manager.gd")
 
@@ -19,13 +19,13 @@ func _init(sprite_bundle, animations):
     self.sprite_bundle = sprite_bundle
 
     animation_manager = AnimationManager.new(animations)
-    animation_manager.connect("element_update", self, "handle_element_update")
+    animation_manager.connect("element_update", Callable(self, "handle_element_update"))
 
     load_sprite_frames(animations)
     set_animation("default")
 
     centered = false
-    name = "AnimatedSprite"
+    name = "AnimatedSprite2D"
     # show_behind_parent = true TODO: Refactor collision
 
 func load_sprite_frames(animations):
@@ -119,13 +119,13 @@ func update_collision_boxes():
 
     self.attacking_area_2d = Area2D.new()
     self.attacking_area_2d.set_collision_layer(1)
-    self.attacking_area_2d.set_collision_mask_bit(1, true)
-    self.attacking_area_2d.set_collision_mask_bit(2, true)
+    self.attacking_area_2d.set_collision_mask_value(1, true)
+    self.attacking_area_2d.set_collision_mask_value(2, true)
 
     self.collision_area_2d = Area2D.new()
     self.collision_area_2d.set_collision_layer(2)
-    self.collision_area_2d.set_collision_mask_bit(1, true)
-    self.collision_area_2d.set_collision_mask_bit(2, true)
+    self.collision_area_2d.set_collision_mask_value(1, true)
+    self.collision_area_2d.set_collision_mask_value(2, true)
 
     for type in boxes:
         for points in boxes[type]:
@@ -156,7 +156,7 @@ func overlaps_area(area1, area2) -> bool:
     var space_state = get_world_2d().direct_space_state
 
     for shape in area1.get_children():
-        var query = Physics2DShapeQueryParameters.new()
+        var query = PhysicsShapeQueryParameters2D.new()
         query.set_shape(shape.shape)
         query.set_exclude([self.collision_area_2d, self.attacking_area_2d])
         query.set_collide_with_areas(true)
@@ -244,7 +244,7 @@ func _draw():
 func draw_collision_boxes():
     for type in boxes:
         var points = boxes[type]
-        var color = Color.red if type == 1 else Color.blue
+        var color = Color.RED if type == 1 else Color.BLUE
         for point in points:
             draw_line(Vector2(point[0], point[1]), Vector2(point[2], point[1]), color)
             draw_line(Vector2(point[0], point[3]), Vector2(point[2], point[3]), color)

@@ -1,8 +1,8 @@
 func read(path, allow_lines=false, replace_key_dots=false):
-    var file = File.new()
-    file.open(path, File.READ)
+    var file = FileAccess.open(path, FileAccess.READ)
+    if not file:
+        return []
     var text = file.get_as_text()
-    file.close()
     return read_string(text, allow_lines, replace_key_dots)
 
 func read_string(text: String, allow_lines=false, replace_key_dots=false):

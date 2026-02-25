@@ -3,8 +3,8 @@ extends "res://source/gdscript/system/state.gd"
 var RoundEndState = load("res://source/gdscript/nodes/fight/states/round_end.gd")
 
 var fight_ref: WeakRef
-var fight setget ,get_fight
-var winner_team setget ,get_winner_team
+var fight : get = get_fight
+var winner_team : get = get_winner_team
 var ticks: int = 0
 var round_component_name: String = ""
 

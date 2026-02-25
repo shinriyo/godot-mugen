@@ -43,6 +43,8 @@ func setup(stage):
     setup_mesh(stage)
 
 func setup_mesh(stage):
+    if spriteno.size() < 2:
+        return
     var spritekey = '%s-%s' % [spriteno[0], spriteno[1]]
 
     if not images.has(spritekey):
@@ -96,7 +98,7 @@ func create_tiles(stage):
 
 func create_mesh(image):
     texture = ImageTexture.new()
-    texture.create_from_image(image, 0)
+    texture.create_from_image(image) #,0
 
     mesh = MeshInstance2D.new()
     mesh.texture = texture

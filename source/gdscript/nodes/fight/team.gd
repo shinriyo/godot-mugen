@@ -1,22 +1,22 @@
-var team_number setget ,get_team_number
+var team_number : get = get_team_number
 var team_side: String = constants.TEAM_SIDE_LEFT
 var main_character = null
-var characters setget ,get_characters
-var active_characters setget ,get_active_characters
-var fight setget set_fight,get_fight
+var characters : get = get_characters
+var active_characters : get = get_active_characters
+var fight : get = get_fight, set = set_fight
 var fight_ref: WeakRef
-var enemy_team setget set_enemy_team,get_enemy_team
+var enemy_team : get = get_enemy_team, set = set_enemy_team
 var enemy_team_ref: WeakRef
-var life setget ,get_life
-var is_lose_ko setget ,get_is_lose_ko
-var is_lose_time setget ,get_is_lose_time
-var is_lose setget ,get_is_lose
-var is_win_ko setget ,get_is_win_ko
-var is_win_time setget ,get_is_win_time
-var is_win setget ,get_is_win
-var is_win_perfect setget ,get_is_win_perfect
+var life : get = get_life
+var is_lose_ko : get = get_is_lose_ko
+var is_lose_time : get = get_is_lose_time
+var is_lose : get = get_is_lose
+var is_win_ko : get = get_is_win_ko
+var is_win_time : get = get_is_win_time
+var is_win : get = get_is_win
+var is_win_perfect : get = get_is_win_perfect
 var win_history: Array = []
-var win_count setget ,get_win_count
+var win_count : get = get_win_count
 
 func _init(team_side: String, main_character):
   self.team_side = team_side

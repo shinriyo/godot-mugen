@@ -1,5 +1,5 @@
 class_name AttackState
-extends Reference
+extends RefCounted
 
 var HitDef = load('res://source/gdscript/nodes/character/hit_def.gd')
 
