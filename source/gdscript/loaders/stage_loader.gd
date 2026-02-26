@@ -13,6 +13,7 @@ func _ensure_native_loaded():
 		return
 	_native_loaded = true
 	if Engine.get_version_info().major >= 4:
+		sff_parser = load("res://source/gdscript/parsers/sff_parser.gd").new()
 		return
 	var _sff_class = load("res://source/native/sff_parser.gdns")
 	sff_parser = _sff_class.new() if _sff_class else null
@@ -49,16 +50,19 @@ func create_stage(data: Dictionary):
 	stage.definition = create_definition(data)
 	return stage
 
+func _ensure_dict(v):
+	return v if typeof(v) == TYPE_DICTIONARY else {}
+
 func create_definition(data: Dictionary):
 	var result = Definition.new()
-	var info: Dictionary = data.get('info', {})
-	var camera: Dictionary = data.get('camera', {})
-	var player: Dictionary = data.get('playerinfo', {})
-	var bound: Dictionary = data.get('bound', {})
-	var stageinfo: Dictionary = data.get('stageinfo', {})
-	var shadow: Dictionary = data.get('shadow', {})
-	var reflection: Dictionary = data.get('reflection', {})
-	var music: Dictionary = data.get('music', {})
+	var info: Dictionary = _ensure_dict(data.get('info', {}))
+	var camera: Dictionary = _ensure_dict(data.get('camera', {}))
+	var player: Dictionary = _ensure_dict(data.get('playerinfo', {}))
+	var bound: Dictionary = _ensure_dict(data.get('bound', {}))
+	var stageinfo: Dictionary = _ensure_dict(data.get('stageinfo', {}))
+	var shadow: Dictionary = _ensure_dict(data.get('shadow', {}))
+	var reflection: Dictionary = _ensure_dict(data.get('reflection', {}))
+	var music: Dictionary = _ensure_dict(data.get('music', {}))
 
 	if 'name' in info:
 		result.info_name = info['name']
@@ -155,7 +159,15 @@ func create_background(definition: Dictionary, images: Dictionary, animations: D
 	if 'sin_y' in definition:
 		background.sin_y = parser_helper.parse_int_array(definition['sin_y'])
 	if 'spriteno' in definition:
-		background.spriteno = parser_helper.parse_int_array(definition['spriteno'])
+		var sn = definition['spriteno']
+		if sn is String:
+			background.spriteno = parser_helper.parse_int_array(sn)
+		elif sn is Array or sn is PackedInt32Array:
+			background.spriteno = sn
+		elif sn is Dictionary:
+			background.spriteno = [sn.get(0, sn.get("0", 0)), sn.get(1, sn.get("1", 0))]
+		else:
+			background.spriteno = []
 	if 'id' in definition:
 		background.id = int(definition['id'])
 	if 'layerno' in definition:
@@ -181,9 +193,23 @@ func create_background(definition: Dictionary, images: Dictionary, animations: D
 	if 'width' in definition:
 		background.width = parser_helper.parse_float_array(definition['width'])
 	if 'xscale' in definition:
-		var float_array = parser_helper.parse_float_array(definition['xscale'])
-		background.top_xscale = float_array[0] if float_array.size() > 0 else 1
-		background.bottom_xscale = float_array[1] if float_array.size() > 1 else 1
+		var v = definition['xscale']
+		var top_s: float = 1.0
+		var bottom_s: float = 1.0
+		if v is String:
+			var float_array = parser_helper.parse_float_array(v)
+			top_s = float_array[0] if float_array.size() > 0 else 1.0
+			bottom_s = float_array[1] if float_array.size() > 1 else 1.0
+		elif v is Array or v is PackedFloat32Array:
+			if v.size() > 0:
+				top_s = float(v[0])
+			if v.size() > 1:
+				bottom_s = float(v[1])
+		elif v is Dictionary:
+			top_s = float(v.get(0, v.get("0", 1)))
+			bottom_s = float(v.get(1, v.get("1", 1)))
+		background.top_xscale = top_s
+		background.bottom_xscale = bottom_s
 	if 'yscalestart' in definition:
 		background.yscalestart = float(definition['yscalestart'])
 	if 'yscaledelta' in definition:

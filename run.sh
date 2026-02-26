@@ -51,14 +51,15 @@ if [ "${HEADLESS:-1}" = "1" ]; then
   set -e
 else
   echo ">>> 通常実行..."
-  set +e
-  if [ -n "${BUILD_LOG}" ]; then
-    "$GODOT_EXE" --path "$PROJECT_DIR" 2>&1 | tee "$BUILD_LOG"
-    EXIT=${PIPESTATUS[0]}
-  else
-    "$GODOT_EXE" --path "$PROJECT_DIR" 2>&1
-    EXIT=$?
+  # エラー・スタックトレースをプロジェクト内に保存（未指定時は logs/godot_output.log）
+  # エラー発生後「エラー出た」と伝えてもらえば、このファイルを読んで原因を特定できる
+  if [ -z "${BUILD_LOG}" ]; then
+    mkdir -p "$PROJECT_DIR/logs"
+    BUILD_LOG="$PROJECT_DIR/logs/godot_output.log"
   fi
+  set +e
+  "$GODOT_EXE" --path "$PROJECT_DIR" 2>&1 | tee "$BUILD_LOG"
+  EXIT=${PIPESTATUS[0]}
   set -e
 fi
 

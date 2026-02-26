@@ -8,8 +8,8 @@ class Info extends "res://source/gdscript/helpers/parser_helper.gd":
     var localcoord: Vector2 = Vector2(320, 240)
 
     func parse(data: Dictionary):
-        name = data.get("name", "").lstrip('"').rstrip('"')
-        displayname = data.get("displayname", "").lstrip('"').rstrip('"')
+        name = self._str_attr(data.get("name", ""))
+        displayname = self._str_attr(data.get("displayname", ""))
         versiondate = data.get("versiondate", "")
         mugenversion = data.get("mugenversion", "")
         author = data.get("author", "")

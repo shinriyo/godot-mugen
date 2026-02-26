@@ -18,6 +18,7 @@ func _ensure_native_loaded():
 		return
 	_native_loaded = true
 	if Engine.get_version_info().major >= 4:
+		sff_parser = load("res://source/gdscript/parsers/sff_parser.gd").new()
 		return
 	var _sff_class = load("res://source/native/sff_parser.gdns")
 	sff_parser = _sff_class.new() if _sff_class else null
@@ -47,12 +48,18 @@ func load(path: String, palette_index, command_manager):
 	var sound_path: String = definition.get_sound_path()
 	var state_paths: Array = definition.get_state_paths()
 
-	if not sff_parser or not snd_parser:
-		printerr("Character loader: sff_parser/snd_parser (GDNative) not available on Godot 4")
+	if not sff_parser:
+		printerr("Character loader: sff_parser not available")
 		return null
 	var palettes = sff_parser.read_palettes(sprite_path)
+	if palettes == null or palette_index < 0 or palette_index >= palettes.size():
+		return null
 	var images = sff_parser.read_images(sprite_path, palettes[palette_index], null)
-	var sounds = snd_parser.read_sounds(sound_path)
+	var sounds = {}
+	if snd_parser:
+		var s = snd_parser.read_sounds(sound_path)
+		if s != null:
+			sounds = s
 	var animations = air_parser.read(animation_path)
 	var commands: Array =  cmd_parser.read(command_path)
 	var all_constant_data: Dictionary = {

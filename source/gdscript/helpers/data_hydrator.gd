@@ -2,6 +2,19 @@ var parser_helper = load('res://source/gdscript/helpers/parser_helper.gd').new()
 
 var DEBUG = true
 
+# Return Array (not PackedInt32Array) so set() never triggers Array vs PackedInt32Array parser error.
+func _to_int_array(value: String) -> Array:
+    var a: Array = []
+    for part in value.split(",", false):
+        a.append(int(part.strip_edges()))
+    return a
+
+func _to_float_array(value: String) -> Array:
+    var a: Array = []
+    for part in value.split(",", false):
+        a.append(float(part.strip_edges()))
+    return a
+
 func hydrate_object(result, data):
     if typeof(data) == TYPE_ARRAY:
         data = __map_sections(data)
@@ -86,13 +99,17 @@ func hydrate_object_key(result, key, value, parent_name: String):
     elif property["type"] == TYPE_RECT2:
         result.set(key, parser_helper.parse_rect(value))
     elif property["type"] == TYPE_ARRAY:
-        result.set(key, value.split(","))
+        var existing = result.get(key)
+        if existing is PackedFloat32Array:
+            result.set(key, _to_float_array(value))
+        else:
+            result.set(key, _to_int_array(value))
     elif property["type"] == TYPE_PACKED_STRING_ARRAY:
         result.set(key, parser_helper.parse_string_aray(value))
     elif property["type"] == TYPE_PACKED_FLOAT32_ARRAY:
-        result.set(key, parser_helper.parse_float_array(value))
+        result.set(key, _to_float_array(value))
     elif property["type"] == TYPE_PACKED_INT32_ARRAY:
-        result.set(key, parser_helper.parse_int_array(value))
+        result.set(key, _to_int_array(value))
     else:
         push_error("unknown type: %s.%s = %s" % [parent_name, property["name"], property["type"]])
 

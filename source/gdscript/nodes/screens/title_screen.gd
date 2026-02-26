@@ -26,12 +26,63 @@ func setup_menu():
     menu_item_font = kernel.get_motif_font(title_info.menu_item_font)
     menu_item_active_font = kernel.get_motif_font(title_info.menu_item_active_font)
 
-    # Fallback: show at least one line when fonts are not loaded (Godot 4)
-    var fallback = Label.new()
-    fallback.name = "FallbackLabel"
-    fallback.text = "Mugen (Godot 4) - TRAINING"
-    fallback.position = Vector2(24, 24)
-    add_child(fallback)
+    # Fallback: show title from motif (e.g. "M.U.G.E.N") when fonts/sprites are not loaded (Godot 4)
+    var motif = kernel.get_motif()
+    var title_name = motif.info.name if motif and motif.info and motif.info.name else "M.U.G.E.N (Godot 4)"
+    var menu_name = title_info.menu_itemname_training if title_info.menu_itemname_training else "TRAINING"
+
+    var title_layer = CanvasLayer.new()
+    title_layer.name = "TitleFallbackLayer"
+    title_layer.layer = 10
+
+    var root = Control.new()
+    root.set_anchors_preset(Control.PRESET_FULL_RECT)
+    root.set_anchor(SIDE_LEFT, 0.0)
+    root.set_anchor(SIDE_TOP, 0.0)
+    root.set_anchor(SIDE_RIGHT, 1.0)
+    root.set_anchor(SIDE_BOTTOM, 1.0)
+    root.set_offset(SIDE_LEFT, 0)
+    root.set_offset(SIDE_TOP, 0)
+    root.set_offset(SIDE_RIGHT, 0)
+    root.set_offset(SIDE_BOTTOM, 0)
+
+    var center = CenterContainer.new()
+    center.set_anchors_preset(Control.PRESET_CENTER)
+    center.set_offset(SIDE_LEFT, -200)
+    center.set_offset(SIDE_TOP, -80)
+    center.set_offset(SIDE_RIGHT, 200)
+    center.set_offset(SIDE_BOTTOM, 80)
+
+    var vbox = VBoxContainer.new()
+    vbox.add_theme_constant_override("separation", 16)
+
+    var title_lbl = Label.new()
+    title_lbl.name = "FallbackTitle"
+    title_lbl.text = title_name
+    title_lbl.add_theme_color_override("font_color", Color.BLACK)
+    title_lbl.add_theme_font_size_override("font_size", 48)
+    title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    vbox.add_child(title_lbl)
+
+    var subtitle_lbl = Label.new()
+    subtitle_lbl.text = menu_name
+    subtitle_lbl.add_theme_color_override("font_color", Color.DIM_GRAY)
+    subtitle_lbl.add_theme_font_size_override("font_size", 24)
+    subtitle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    vbox.add_child(subtitle_lbl)
+
+    var hint_lbl = Label.new()
+    hint_lbl.text = "Sprites/sounds need GDExtension. Add game data to res://data for full UI."
+    hint_lbl.add_theme_color_override("font_color", Color.GRAY)
+    hint_lbl.add_theme_font_size_override("font_size", 14)
+    hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    hint_lbl.custom_minimum_size.x = 400
+    vbox.add_child(hint_lbl)
+
+    center.add_child(vbox)
+    root.add_child(center)
+    title_layer.add_child(root)
 
     var menu = UiMenu.new()
     menu.position = title_info.menu_pos * kernel.get_scale()
@@ -65,6 +116,7 @@ func setup_menu():
     menu.connect("on_action", Callable(self, "dispatch_menu_action"))
 
     add_child(menu)
+    add_child(title_layer)
 
 func setup_background():
     var background_group = BackgroundGroup.new()

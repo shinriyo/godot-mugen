@@ -13,6 +13,8 @@ func _init(animations):
     self.animations = animations
 
 func set_local_animation(animation_number, element_index):
+    if not animations.has(animation_number):
+        return
     animation = animations[animation_number]
     if not element_index:
         element_index = 0

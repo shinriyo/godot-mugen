@@ -18,7 +18,7 @@ var alpha: Vector2 = Vector2(1.0, 1.0)
 var mask: int = 0
 var tile: Vector2 = Vector2(0, 0)
 var tilespacing: Vector2 = Vector2(0, 0)
-var window: PackedInt32Array = PackedInt32Array([])
+var window: Array = []
 var windowdelta: Vector2 = Vector2(0, 0)
 var actionno: int = 0
 var width: Array = []
@@ -59,7 +59,7 @@ func setup():
 		animation_manager.connect("element_update", Callable(self, "handle_element_update"))
 		animation_manager.set_animation(animation)
 	else:
-		if spriteno.size() >= 2:
+		if (spriteno is Array) and spriteno.size() >= 2:
 			sprite_groupno = int(spriteno[0])
 			sprite_imageno = int(spriteno[1])
 			setup_mesh()
@@ -70,7 +70,7 @@ func get_image():
 	return sprite_bundle.get_image([sprite_groupno, sprite_imageno])
 
 func update_custom_rect():
-	if window and window.size() == 4:
+	if (window is Array) and window.size() == 4:
 		window[0] *= custom_scale.x
 		window[1] *= custom_scale.x
 		window[2] *= custom_scale.x
@@ -119,7 +119,7 @@ func setup_mesh():
 	root.add_child(mesh)
 
 func get_scaled_texture_size() -> Vector2:
-	return texture.size * custom_scale
+	return Vector2(texture.get_size()) * custom_scale
 
 func create_tiles():
 	var size: Vector2 = get_scaled_texture_size()
@@ -197,19 +197,19 @@ func update_mesh():
 		if sprite_flip_v:
 			box.position.y -= box.size.y
 
-		# First triangle
-		st.add_uv(top_left) # Top Left
+		# First triangle (Godot 4: set_uv before add_vertex)
+		st.set_uv(top_left) # Top Left
 		st.add_vertex(Vector3(box.position.x - applied_top_xscale, box.position.y, 0))
-		st.add_uv(top_right) # Top Right
+		st.set_uv(top_right) # Top Right
 		st.add_vertex(Vector3(box.position.x + box.size.x - applied_top_xscale, box.position.y, 0))
-		st.add_uv(bottom_right) # Bottom Right
+		st.set_uv(bottom_right) # Bottom Right
 		st.add_vertex(Vector3(box.position.x + box.size.x - applied_bottom_xscale, box.position.y + box.size.y, 0))
 		# Second triangle
-		st.add_uv(top_left) # Top Left
+		st.set_uv(top_left) # Top Left
 		st.add_vertex(Vector3(box.position.x - applied_top_xscale, box.position.y, 0))
-		st.add_uv(bottom_left) # Bottom Left
+		st.set_uv(bottom_left) # Bottom Left
 		st.add_vertex(Vector3(box.position.x - applied_bottom_xscale, box.position.y + box.size.y, 0))
-		st.add_uv(bottom_right) # Bottom Right
+		st.set_uv(bottom_right) # Bottom Right
 		st.add_vertex(Vector3(box.position.x + box.size.x - applied_bottom_xscale, box.position.y + box.size.y, 0))
 
 	mesh.mesh = st.commit()

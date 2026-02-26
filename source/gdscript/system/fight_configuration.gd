@@ -59,14 +59,14 @@ class FightFx:
 class Background:
     var anim: int = -1
     var offset: Vector2 = Vector2(0, 0)
-    var spr: PackedInt32Array = PackedInt32Array([])
+    var spr: Array = []
     var facing: int = 1
     var scale: Vector2 = Vector2(1, 1)
 
 class LabelConfiguration:
     var text: String = ""
     var offset: Vector2 = Vector2(0, 0)
-    var font: PackedInt32Array = PackedInt32Array([0, 0, 0])
+    var font: Array = [0, 0, 0]
     var shake: int = 0
 
 class LifebarPlayer:
@@ -75,7 +75,7 @@ class LifebarPlayer:
     var bg1: Background = Background.new()
     var mid: Background = Background.new()
     var front: Background = Background.new()
-    var range_x: PackedInt32Array = PackedInt32Array([0, 0]) # Example: 0,127
+    var range_x: Array = [0, 0] # Example: 0,127
 
 class Lifebar:
     var p1: LifebarPlayer = LifebarPlayer.new()
@@ -97,15 +97,15 @@ class PowerbarPlayer:
     var bg1: Background = Background.new()
     var mid: Background = Background.new()
     var front: Background = Background.new()
-    var range_x: PackedInt32Array = PackedInt32Array([0, 0]) # Example: 0,127
+    var range_x: Array = [0, 0] # Example: 0,127
     var counter: LabelConfiguration = LabelConfiguration.new()
 
 class Powerbar:
     var p1: PowerbarPlayer = PowerbarPlayer.new()
     var p2: PowerbarPlayer = PowerbarPlayer.new()
-    var level1_snd: PackedInt32Array = PackedInt32Array([])
-    var level2_snd: PackedInt32Array = PackedInt32Array([])
-    var level3_snd: PackedInt32Array = PackedInt32Array([])
+    var level1_snd: Array = []
+    var level2_snd: Array = []
+    var level3_snd: Array = []
 
 class FacePlayer:
     var pos: Vector2 = Vector2(0,0) # Example: 316,12
@@ -151,12 +151,12 @@ class TurnsName:
 
 class TimeConfiguration:
     var pos: Vector2 = Vector2(0 ,0) # Example: 160,23
-    var bg_spr: PackedInt32Array = PackedInt32Array([])
+    var bg_spr: Array = []
     var counter: LabelConfiguration = LabelConfiguration.new()
     var framespercount: int = 60
 
 class ComboCounter:
-    var font: PackedInt32Array = PackedInt32Array([])
+    var font: Array = []
     var shake: int = 1 # Set to 1 to shake count on hit
 
 class ComboTeam:
@@ -174,9 +174,9 @@ class Component:
     var time: int = -1 # Time to show
     var offset: Vector2 = Vector2(-1, -1)
     var anim: int = -1
-    var font: PackedInt32Array = PackedInt32Array([])
+    var font: Array = []
     var text: String = ""
-    var snd: PackedInt32Array = PackedInt32Array([])
+    var snd: Array = []
     var sndtime: int = -1
     var displaytime: int = -1
     var scale: Vector2 = Vector2(-1, -1)

@@ -25,10 +25,27 @@ func play_sound(params: Dictionary):
     channel.stream = stream
     channel.play()
 
+# value may be Array or Dictionary from config; normalize before [0]/[1]
+func _ensure_sound_pair(value):
+    if value is Array or value is PackedInt32Array or value is PackedFloat32Array:
+        if value.size() >= 2:
+            return [value[0], value[1]]
+        return []
+    if value is Dictionary:
+        var v0 = value.get(0) if value.has(0) else value.get("0")
+        var v1 = value.get(1) if value.has(1) else value.get("1")
+        if v0 != null and v1 != null:
+            return [v0, v1]
+        return []
+    return []
+
 func make_stream(value):
+    var pair = _ensure_sound_pair(value)
+    if pair.size() < 2:
+        return null
     var kernel = constants.container["kernel"]
-    var groupno = String(value[0])
-    var soundno = String(value[1])
+    var groupno = str(pair[0])
+    var soundno = str(pair[1])
     var key = "%s-%s" % [groupno, soundno]
 
     if groupno.find("f") == 0:

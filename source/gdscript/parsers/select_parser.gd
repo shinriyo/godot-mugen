@@ -6,8 +6,10 @@ func read(path: String):
         "characters": [],
         "extra_stages": [],
     }
+    var char_section = data.get("characters", {})
+    var char_lines = char_section.get("lines", []) if char_section is Dictionary else []
 
-    for line in data["characters"]["lines"]:
+    for line in char_lines:
         var pieces = line.split(",", true, 2)
         var character = pieces[0]
         var stage = "random"

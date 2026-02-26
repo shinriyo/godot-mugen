@@ -3,7 +3,7 @@ var air_parser = load("res://source/gdscript/parsers/air_parser.gd").new()
 var bg_parser = load("res://source/gdscript/parsers/bg_parser.gd").new()
 var cfg_parser = load("res://source/gdscript/parsers/cfg_parser.gd").new()
 var select_parser = load('res://source/gdscript/parsers/select_parser.gd').new()
-# GDNative (.gdns) is not supported in Godot 4, so these are null until ported to GDExtension (sprites/sounds unavailable)
+# GDNative (.gdns) not supported in Godot 4; use GDScript SFF parser when 4.x
 var sff_parser = null
 var snd_parser = null
 var SpriteBundle = load("res://source/gdscript/system/sprite_bundle.gd")
@@ -13,12 +13,23 @@ var MotifConfiguration = load("res://source/gdscript/system/motif_configuration.
 var FightConfiguration = load("res://source/gdscript/system/fight_configuration.gd")
 
 func load(base_path: String):
+	if sff_parser == null and Engine.get_version_info().major >= 4:
+		sff_parser = load("res://source/gdscript/parsers/sff_parser.gd").new()
 	var system_path = "%s/%s" % [base_path, "data"]
 	var core_path = "%s/%s" % [system_path, "mugen.cfg"]
+	# Support flat layout: data/mugen.cfg (no data/data/)
+	if not FileAccess.file_exists(core_path):
+		core_path = "%s/mugen.cfg" % base_path
+		if FileAccess.file_exists(core_path):
+			system_path = base_path
 	var core_configuration = load_core_configuration(core_path)
 
-	var motif_path = "%s/%s" % [base_path, core_configuration.options.motif]
-	var motif = load_motif_configuration(motif_path)
+	var motif_opt = core_configuration.options.motif
+	# When using flat layout, motif "data/mugen1/system.def" -> base_path/mugen1/system.def
+	if system_path == base_path and motif_opt.begins_with("data/"):
+		motif_opt = motif_opt.substr(5)  # strip "data/"
+	var motif_path = "%s/%s" % [base_path, motif_opt]
+	var motif = load_motif_configuration(motif_path, base_path)
 
 	var fight_path = find_file_path(motif_path, motif.files.fight)
 	var fight = load_fight_configuration(fight_path)
@@ -34,7 +45,7 @@ func load_core_configuration(path: String):
 	data_hydrator.hydrate_object(result, sections)
 	return result
 
-func load_motif_configuration(path: String):
+func load_motif_configuration(path: String, base_path: String = ""):
 	var sections = cfg_parser.read(path, false, true)
 	var result = MotifConfiguration.new()
 	data_hydrator.hydrate_object(result, sections)
@@ -63,7 +74,37 @@ func load_motif_configuration(path: String):
 		if select_data:
 			result.select_bundle = SelectBundle.new(select_data)
 
+	# Fallback: no characters from motif select — try select.def at base_path then data/select.def then kfm
+	if base_path and (_select_bundle_empty(result.select_bundle)):
+		# Try res://data/select.def (project has data/select.def with kfm, kfm720)
+		var fallback_select = "%s/select.def" % base_path
+		if not FileAccess.file_exists(fallback_select):
+			fallback_select = "%s/data/select.def" % base_path
+		if FileAccess.file_exists(fallback_select):
+			var select_data = select_parser.read(fallback_select)
+			if select_data and select_data.get("characters", []).size() > 0:
+				result.select_bundle = SelectBundle.new(select_data)
+		if _select_bundle_empty(result.select_bundle):
+			var kfm_path = "%s/chars/kfm/kfm.def" % base_path
+			if not FileAccess.file_exists(kfm_path):
+				kfm_path = "%s/data/chars/kfm/kfm.def" % base_path
+			if FileAccess.file_exists(kfm_path):
+				result.select_bundle = SelectBundle.new({
+					"characters": [{"name": "kfm", "stage": "stages/kfm.def", "options": {"order": 1, "includestage": 1, "music": null}}],
+					"extra_stages": []
+				})
+	# Ensure select_bundle is never null so select_screen does not crash
+	if result.select_bundle == null:
+		result.select_bundle = SelectBundle.new({"characters": [], "extra_stages": []})
+
 	return result
+
+func _select_bundle_empty(sb) -> bool:
+	if sb == null:
+		return true
+	if sb.data.get("characters", []).size() == 0:
+		return true
+	return false
 
 func find_file_path(referrer: String, name: String) -> String:
 	var pieces = referrer.split("/")

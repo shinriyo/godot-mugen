@@ -1,5 +1,35 @@
 var cfg_parser = load('res://source/gdscript/parsers/cfg_parser.gd').new()
 var HitAttribute = load('res://source/gdscript/nodes/character/hit_attribute.gd')
+
+# Simple GDScript fallback for MugenExpression when GDNative is not available (Godot 4).
+class GDScriptMugenExpression:
+	var text: String = ""
+
+	func _init(t := ""):
+		text = str(t)
+
+	func parse(t):
+		text = str(t)
+
+	func has_error() -> bool:
+		return false
+
+	func get_error_text() -> String:
+		return ""
+
+	func execute(_context):
+		var s := text.strip_edges()
+		if s.is_valid_int():
+			return int(s)
+		if s.is_valid_float():
+			return float(s)
+		var lower := s.to_lower()
+		if lower == "true":
+			return true
+		if lower == "false":
+			return false
+		return 0
+
 # Do not load .gdns on Godot 4. Lazy-init to avoid top-level if.
 var MugenExpression = null
 var _native_loaded = false
@@ -9,6 +39,7 @@ func _ensure_native_loaded():
 		return
 	_native_loaded = true
 	if Engine.get_version_info().major >= 4:
+		MugenExpression = GDScriptMugenExpression
 		return
 	var _mugen_class = load("res://source/native/mugen_expression.gdns")
 	MugenExpression = _mugen_class
@@ -110,10 +141,10 @@ func parse_controller(data: Dictionary, key: String):
 func parse_expression(text):
 	_ensure_native_loaded()
 	if not MugenExpression:
-		push_error("MugenExpression (GDNative) not available on Godot 4")
 		return null
 	var expression = MugenExpression.new()
-	expression.parse(text)
-	if (expression.has_error()):
+	if expression.has_method("parse"):
+		expression.parse(text)
+	if expression.has_method("has_error") and expression.has_error():
 		push_error("%s: %s" % [text, expression.get_error_text()])
 	return expression

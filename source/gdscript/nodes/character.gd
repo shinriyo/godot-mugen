@@ -290,7 +290,13 @@ func is_air_state() -> bool:
 	return statetype == constants.FLAG_A
 
 func get_state_def(number: int):
-	return state_defs[str(number)]
+	if state_defs == null:
+		return null
+	var key = str(number)
+	var value = state_defs.get(key) if state_defs.has(key) else state_defs.get(number)
+	if value is Array and value.size() > 0:
+		return value[0]
+	return value
 
 func set_context_variable(key, value):
 	if key == "vel_x":

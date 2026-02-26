@@ -44,7 +44,10 @@ func read(path):
     for section in sections:
         if section['key'] != 'command':
             continue
-        var command: Dictionary = section['attributes']
+        var attrs = section['attributes']
+        if typeof(attrs) != TYPE_DICTIONARY:
+            continue
+        var command: Dictionary = attrs
         var cmd: Array = []
         var name: String = command['name'].lstrip(" \"").rstrip(" \"")
         var actual_step

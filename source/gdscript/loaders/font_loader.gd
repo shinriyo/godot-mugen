@@ -9,6 +9,7 @@ func _ensure_native_loaded():
 		return
 	_native_loaded = true
 	if Engine.get_version_info().major >= 4:
+		sff_parser = load("res://source/gdscript/parsers/sff_parser.gd").new()
 		return
 	var _sff_class = load("res://source/native/sff_parser.gdns")
 	sff_parser = _sff_class.new() if _sff_class else null
@@ -72,8 +73,15 @@ func load_fnt_v2(path: String, color_bank: int):
 func load_sff_font(path: String, size: Vector2, color_bank: int):
 	var font = FontFile.new()
 	var palettes = sff_parser.read_palettes(path)
+	if palettes == null or palettes.is_empty():
+		return null
+	if color_bank < 0 or color_bank >= palettes.size():
+		color_bank = 0
 	var palette = palettes[color_bank]
 	var data: Dictionary = sff_parser.read_images(path, palette, PackedInt32Array([0]))
+	var cache_index := 0
+	var size_int = int(size.y)
+	var font_size = Vector2i(size_int, 0)  # Godot 4 bitmap cache size: (height, 0)
 	var texture_id: int = 0
 	for key in data.keys():
 		var parts = key.split("-")
@@ -81,22 +89,26 @@ func load_sff_font(path: String, size: Vector2, color_bank: int):
 			continue
 		var key_code: int = int(parts[1])
 		var image = data[key]['image']
-		var texture = ImageTexture.create_from_image(image)
-		font.add_texture(texture)
-		font.add_char(
-			key_code,
-			texture_id,
-			Rect2(Vector2(0, 0), image.get_size())
-		)
+		font.set_texture_image(cache_index, font_size, texture_id, image)
+		var gsize = image.get_size()
+		font.set_glyph_advance(cache_index, size_int, key_code, Vector2(gsize.x, 0))
+		font.set_glyph_offset(cache_index, font_size, key_code, Vector2(0, 0))
+		font.set_glyph_size(cache_index, font_size, key_code, Vector2(gsize.x, gsize.y))
+		font.set_glyph_texture_idx(cache_index, font_size, key_code, texture_id)
+		font.set_glyph_uv_rect(cache_index, font_size, key_code, Rect2(Vector2(0, 0), gsize))
 		texture_id += 1
 
-	font.add_texture(_create_space_texture(size))
+	var space_image = _create_space_image(size)
+	font.set_texture_image(cache_index, font_size, texture_id, space_image)
+	var space_unicode = " ".unicode_at(0)
+	font.set_glyph_advance(cache_index, size_int, space_unicode, Vector2(size.x, 0))
+	font.set_glyph_offset(cache_index, font_size, space_unicode, Vector2(0, 0))
+	font.set_glyph_size(cache_index, font_size, space_unicode, Vector2(size.x, size.y))
+	font.set_glyph_texture_idx(cache_index, font_size, space_unicode, texture_id)
+	font.set_glyph_uv_rect(cache_index, font_size, space_unicode, Rect2(Vector2(0, 0), size))
 
-	font.add_char(
-		" ".unicode_at(0),
-		texture_id,
-		Rect2(Vector2(0, 0), size)
-	)
+	font.set_cache_ascent(cache_index, size_int, size.y)
+	font.set_cache_descent(cache_index, size_int, 0)
 
 	return font
 
@@ -123,10 +135,12 @@ func load_fnt_v1(path: String):
 	font_type = font_type.to_lower()
 
 	var font = FontFile.new()
-	var texture = ImageTexture.create_from_image(image)
-	font.add_texture(texture)
 	font.fixed_size = int(size.y)
+	var cache_index := 0
+	var size_int = int(size.y)
+	var font_size = Vector2i(size_int, 0)
 
+	font.set_texture_image(cache_index, font_size, 0, image)
 	var iterator = 0
 
 	for line in cfg['map']['lines']:
@@ -139,25 +153,26 @@ func load_fnt_v1(path: String):
 			char_start_x = int(pieces[1])
 			_char_width = int(pieces[2])
 
-		font.add_char(
-			character.unicode_at(0),
-			0,
-			Rect2(
-				Vector2(char_start_x, 0),
-				size
-			),
-			Vector2(0, 0)
-		)
+		var unicode = character.unicode_at(0)
+		font.set_glyph_advance(cache_index, size_int, unicode, Vector2(_char_width, 0))
+		font.set_glyph_offset(cache_index, font_size, unicode, Vector2(0, 0))
+		font.set_glyph_size(cache_index, font_size, unicode, Vector2(_char_width, size.y))
+		font.set_glyph_texture_idx(cache_index, font_size, unicode, 0)
+		font.set_glyph_uv_rect(cache_index, font_size, unicode, Rect2(Vector2(char_start_x, 0), Vector2(_char_width, size.y)))
 
 		iterator += 1
 
-	font.add_texture(_create_space_texture(size))
+	var space_image = _create_space_image(size)
+	font.set_texture_image(cache_index, font_size, 1, space_image)
+	var space_unicode = " ".unicode_at(0)
+	font.set_glyph_advance(cache_index, size_int, space_unicode, Vector2(size.x, 0))
+	font.set_glyph_offset(cache_index, font_size, space_unicode, Vector2(0, 0))
+	font.set_glyph_size(cache_index, font_size, space_unicode, Vector2(size.x, size.y))
+	font.set_glyph_texture_idx(cache_index, font_size, space_unicode, 1)
+	font.set_glyph_uv_rect(cache_index, font_size, space_unicode, Rect2(Vector2(0, 0), size))
 
-	font.add_char(
-		" ".unicode_at(0),
-		1,
-		Rect2(Vector2(0, 0), size)
-	)
+	font.set_cache_ascent(cache_index, size_int, size.y)
+	font.set_cache_descent(cache_index, size_int, 0)
 
 	return {
 		'type': 'bitmap',
@@ -185,12 +200,9 @@ func _parse_character(value: String) -> String:
 	var ordinal = value.hex_to_int()
 	return char(ordinal)
 
-func _create_space_texture(size: Vector2):
+func _create_space_image(size: Vector2) -> Image:
 	var w = maxi(1, int(size.x))
 	var h = maxi(1, int(size.y))
-	# FORMAT_RGBA8 = 4 bytes per pixel
 	var data = PackedByteArray()
 	data.resize(w * h * 4)
-	var empty_image = Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, data)
-	var empty_texture = ImageTexture.create_from_image(empty_image)
-	return empty_texture
+	return Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, data)

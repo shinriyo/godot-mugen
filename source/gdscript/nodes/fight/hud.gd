@@ -18,11 +18,13 @@ var powerbar_range_map: Dictionary = {}
 func _init(fight_configuration, kernel):
   self.fight_configuration = fight_configuration
   self.kernel = kernel
-  self.sprite_bundle = fight_configuration.sprite_bundle
+  self.sprite_bundle = fight_configuration.sprite_bundle if fight_configuration else null
 
   setup()
 
 func setup():
+  if fight_configuration == null:
+    return
   setup_lifebar()
   setup_powerbar()
   setup_face()
@@ -178,7 +180,7 @@ func show_round_component(key: String, text_replace = null):
 func show_round_number(roundno: int):
   var key = "round"
   var definition = fight_configuration.round_info.get_round_component(roundno)
-  var node = create_component(definition, String(roundno))
+  var node = create_component(definition, str(roundno))
 
   if key in round_components:
     round_components[key]["node"].queue_free()
@@ -197,6 +199,8 @@ func create_component(component, text_replace = null):
   return node
 
 func create_background(bg_config):
+  if bg_config == null:
+    return ClipNode.new()
   if len(bg_config.spr) == 0 and bg_config.anim == -1:
     return ClipNode.new()
 
@@ -218,6 +222,10 @@ func create_background(bg_config):
   return wrapper
 
 func create_label(label_data, padding: int = 0, text_replace = null):
+  if label_data == null:
+    var empty = Label.new()
+    empty.text = ""
+    return empty
   var node = HudText.new()
   node.setup(label_data, padding, text_replace)
   return node
@@ -226,7 +234,9 @@ func update_tick():
   var timeout_keys: Array = []
 
   for key in round_components:
-    var component: Dictionary = round_components[key]
+    var component = round_components[key]
+    if not (component is Dictionary):
+      continue
     component["node"].update_tick()
     if component["node"].is_finished():
       timeout_keys.append(key)
@@ -260,7 +270,7 @@ func update_tick():
     )
 
     var gauges = floor(power_percent * 3)
-    data["counter"].set_text(String(gauges))
+    data["counter"].set_text(str(gauges))
 
     update_range(data["front"]["node"], range_x, data["front"]["percent"])
     update_range(data["mid"]["node"], range_x, data["mid"]["percent"])
@@ -282,9 +292,19 @@ func set_lifebar_percent(playerno: int, percent: float):
 func set_powerbar_percent(playerno: int, percent: float):
   powerbar_range_map[playerno]["front"]["percent"] = percent
 
-func update_range(node: Node2D, range_value: PackedInt32Array, percent: float = 1.0):
-  var range_start: int = range_value[0]
-  var range_end: int = range_value[1]
+func update_range(node: Node2D, range_value, percent: float = 1.0):
+  # Accept Array, PackedInt32Array, or Dictionary (config may be hydrated as any)
+  var r: PackedInt32Array = PackedInt32Array([0, 0])
+  if range_value is PackedInt32Array and range_value.size() >= 2:
+    r = range_value
+  elif range_value is Array and range_value.size() >= 2:
+    r = PackedInt32Array([int(range_value[0]), int(range_value[1])])
+  elif range_value is Dictionary:
+    var v0 = range_value.get(0, range_value.get("0", 0))
+    var v1 = range_value.get(1, range_value.get("1", 0))
+    r = PackedInt32Array([int(v0), int(v1)])
+  var range_start: int = r[0]
+  var range_end: int = r[1]
   var max_height: int = constants.WINDOW_SIZE.x
   
   if percent <= 0:

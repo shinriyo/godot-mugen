@@ -79,8 +79,8 @@ class TitleInfo:
     var fadein_time: int = 0
     var fadeout_time: int = 0
     var menu_pos: Vector2 = Vector2(0, 0)
-    var menu_item_font: PackedInt32Array = PackedInt32Array([])
-    var menu_item_active_font: PackedInt32Array = PackedInt32Array([])
+    var menu_item_font: Array = []
+    var menu_item_active_font: Array = []
     var menu_item_spacing: Vector2 = Vector2(0, 0)
     var menu_itemname_arcade: String = "ARCADE"
     var menu_itemname_versus: String = "VERSUS"
@@ -96,7 +96,7 @@ class TitleInfo:
     var menu_window_margins_y: Vector2 = Vector2(0, 0)
     var menu_window_visibleitems: int = 5
     var menu_boxcursor_visible: int = 0
-    var menu_boxcursor_coords: PackedInt32Array = PackedInt32Array([])
+    var menu_boxcursor_coords: Array = []
     var cursor_move_snd: Array = []
     var cursor_done_snd: Array = []
     var cancel_snd: Array = []
@@ -104,33 +104,33 @@ class TitleInfo:
 class SelectPlayer:
     var cursor_startcell: Vector2 = Vector2(0, 0)
     var cursor_active_anim: int = 160
-    var cursor_done_spr: PackedInt32Array = PackedInt32Array([])
+    var cursor_done_spr: Array = []
     var cursor_move_snd: Array = []
     var cursor_done_snd: Array = []
     var random_move_snd: Array = []
     var cursor_blink: int = 0
-    var face_spr: PackedInt32Array = PackedInt32Array([9000, 1])
+    var face_spr: Array = [9000, 1]
     var face_offset: Vector2 = Vector2(0, 0)
     var face_scale: Vector2 = Vector2(1, 1)
     var face_facing: int = 0
-    var face_window: PackedInt32Array = PackedInt32Array([])
+    var face_window: Array = []
     var name_offset: Vector2 = Vector2(0, 0)
-    var name_font: PackedInt32Array = PackedInt32Array([])
+    var name_font: Array = []
     var name_spacing: Vector2 = Vector2(0, 0)
     var teammenu_pos: Vector2 = Vector2(80, 130)
     var teammenu_bg_spr: Array = []
-    var teammenu_selftitle_font: PackedInt32Array = PackedInt32Array([])
+    var teammenu_selftitle_font: Array = []
     var teammenu_selftitle_text: String = "TEAM MODE"
-    var teammenu_enemytitle_font: PackedInt32Array = PackedInt32Array([])
+    var teammenu_enemytitle_font: Array = []
     var teammenu_enemytitle_text: String = "TEAM MODE"
     var teammenu_move_snd: Array = []
     var teammenu_value_snd: Array = []
     var teammenu_done_snd: Array = []
     var teammenu_item_offset: Vector2 = Vector2(0, 110)
     var teammenu_item_spacing: Vector2 = Vector2(0, 60)
-    var teammenu_item_font: PackedInt32Array = PackedInt32Array([])
-    var teammenu_item_active_font: PackedInt32Array = PackedInt32Array([])
-    var teammenu_item_active2_font: PackedInt32Array = PackedInt32Array([])
+    var teammenu_item_font: Array = []
+    var teammenu_item_active_font: Array = []
+    var teammenu_item_active2_font: Array = []
     var teammenu_item_cursor_offset: Vector2 = Vector2(-30, 0)
     var teammenu_item_cursor_anim: Array = []
     var teammenu_value_icon_offset: Vector2 = Vector2(210, 1)
@@ -159,15 +159,15 @@ class SelectInfo:
     var stage_move_snd: Array = []
     var stage_done_snd: Array = []
     var cancel_snd: Array = []
-    var portrait_spr: PackedInt32Array = PackedInt32Array([9000, 0])
+    var portrait_spr: Array = [9000, 0]
     var portrait_offset: Vector2 = Vector2(0, 0)
     var portrait_scale: Vector2 = Vector2(1, 1)
     var title_offset: Vector2 = Vector2(0, 0)
-    var title_font: PackedInt32Array = PackedInt32Array([])
+    var title_font: Array = []
     var stage_pos: Vector2 = Vector2(0, 0)
-    var stage_active_font: PackedInt32Array = PackedInt32Array([])
-    var stage_active2_font: PackedInt32Array = PackedInt32Array([])
-    var stage_done_font: PackedInt32Array = PackedInt32Array([])
+    var stage_active_font: Array = []
+    var stage_active2_font: Array = []
+    var stage_done_font: Array = []
     var teammenu_move_wrapping: int = 1
 
 class VersusPlayer:
@@ -177,7 +177,7 @@ class VersusPlayer:
     var scale: Vector2 = Vector2(1, 1)
     var window: Rect2 = Rect2(0, 0, 0, 0)
     var name_offset: Vector2 = Vector2(0, 0)
-    var name_font: PackedInt32Array = PackedInt32Array([3, 3, 1])
+    var name_font: Array = [3, 3, 1]
     var name_spacing: Vector2 = Vector2(0, 0)
 
 class VSScreen:
@@ -188,14 +188,14 @@ class VSScreen:
     var fadeout_time: int = 25
     var match_text: String = "Match %i"
     var match_offset: Vector2 = Vector2(0, 0)
-    var match_font: PackedInt32Array = PackedInt32Array([2, 0, 1])
+    var match_font: Array = [2, 0, 1]
 
 class LabelConfig:
     var text: String = ""
     var font: Array = [1, 0, 0]
     var offset: Vector2 = Vector2(0, 0)
     var active_text: String = ""
-    var active_font: PackedInt32Array = PackedInt32Array([1, 0, 0])
+    var active_font: Array = [1, 0, 0]
     var active_offset: Vector2 = Vector2(0, 0)
 
 class ContinueScreen:
@@ -227,18 +227,18 @@ class VictoryScreen:
     var p1_scale: Vector2 = Vector2(1, 1)
     var p1_window: Rect2 = Rect2(0, 0, 0, 0)
     var p1_name_offset: Vector2 = Vector2(40, 570)
-    var p1_name_font: PackedInt32Array = PackedInt32Array([3, 3, 1])
+    var p1_name_font: Array = [3, 3, 1]
     # Win quote text
     var winquote_text: String = "Winner!" # Default win quote text to show
     var winquote_offset: Vector2 = Vector2(40, 615)
-    var winquote_font: PackedInt32Array = PackedInt32Array([5, 0, 1])
+    var winquote_font: Array = [5, 0, 1]
     var winquote_window: Rect2 = Rect2(0, 0, 0, 0)
     var winquote_textwrap: String = "w"
 
 class WinScreen:
     var enabled: int = 0
     var wintext_text: String = "Congratulations!"
-    var wintext_font: PackedInt32Array = PackedInt32Array([])
+    var wintext_font: Array = []
     var wintext_offset: Vector2 = Vector2(0, 0)
     var wintext_displaytime: int = -1
     var wintext_layerno: int = 2
@@ -256,7 +256,7 @@ class EndCredits:
 
 class OptionInfo:
     var title_offset: Vector2 = Vector2(0, 0)
-    var title_font: PackedInt32Array = PackedInt32Array([])
+    var title_font: Array = []
     var cursor_move_snd: Array = []
     var cursor_done_snd: Array = []
     var cancel_snd: Array = []

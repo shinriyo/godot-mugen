@@ -14,7 +14,7 @@ class Controller:
         return Input.is_action_just_released(prefix + action)
 
     func is_select_just_pressed():
-        return is_action_just_pressed("s") or is_action_just_pressed("x")
+        return is_action_just_pressed("s") or is_action_just_pressed("x") or Input.is_action_just_pressed("ui_accept")
 
 class MergedController:
     var controls: Array = []
@@ -41,7 +41,7 @@ class MergedController:
         return false
 
     func is_select_just_pressed():
-        return is_action_just_pressed("s") or is_action_just_pressed("x")
+        return is_action_just_pressed("s") or is_action_just_pressed("x") or Input.is_action_just_pressed("ui_accept")
 
 var p1 = Controller.new('P1_')
 var p2 = Controller.new('P2_')
