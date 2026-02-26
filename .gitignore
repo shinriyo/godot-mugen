@@ -23,3 +23,12 @@ resources
 source/native/logs
 logs/
 exports/
+
+# Godot 4 editor / cache
+.godot/
+*.uid
+*.translation
+
+# Build / OS
+build.log
+.DS_Store
